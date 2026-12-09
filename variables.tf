@@ -5,3 +5,4 @@ variable "region" {
 variable "app_name" {
   default = "tfdemo-web"
 }
+

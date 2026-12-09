@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 0.11, < 0.12"
+  required_version = ">= 0.12.31, < 0.13"
 
   backend "s3" {
     bucket         = "tf-upgrade-demo-state-sunilp1986"
@@ -12,7 +12,7 @@ terraform {
 
 provider "aws" {
   version = "~> 2.70"
-  region  = "${var.region}"
+  region  = var.region
 }
 
 locals {
@@ -27,36 +27,42 @@ data "aws_vpc" "default" {
 }
 
 data "aws_subnet_ids" "default" {
-  vpc_id = "${data.aws_vpc.default.id}"
+  vpc_id = data.aws_vpc.default.id
 }
 
 module "sg" {
-  source = "git::https://github.com/sunilp1986/terraform-aws-demo-web.git//modules/security-group?ref=v1.0.0"
+  source = "git::https://github.com/sunilp1986/terraform-aws-demo-web.git//modules/security-group?ref=v1.1.0"
 
-  name   = "${var.app_name}"
-  vpc_id = "${data.aws_vpc.default.id}"
-  tags   = "${local.tags}"
+  name   = var.app_name
+  vpc_id = data.aws_vpc.default.id
+  tags   = local.tags
 }
 
 module "web_blue" {
-  source = "git::https://github.com/sunilp1986/terraform-aws-demo-web.git//modules/instance?ref=v1.0.0"
+  source = "git::https://github.com/sunilp1986/terraform-aws-demo-web.git//modules/instance?ref=v1.1.0"
 
-  name              = "${var.app_name}"
+  name              = var.app_name
   color             = "blue"
   app_version       = "1.0"
   terraform_label   = "0.11"
-  subnet_id         = "${element(sort(data.aws_subnet_ids.default.ids), 0)}"
-  security_group_id = "${module.sg.security_group_id}"
-  tags              = "${local.tags}"
+  subnet_id         = element(sort(data.aws_subnet_ids.default.ids), 0)
+  security_group_id = module.sg.security_group_id
+  tags              = local.tags
 }
 
 resource "aws_eip" "web" {
-  vpc  = true
-  tags = "${merge(local.tags, map("Name", "${var.app_name}-eip"))}"
+  vpc = true
+  tags = merge(
+    local.tags,
+    {
+      "Name" = "${var.app_name}-eip"
+    },
+  )
 }
 
 resource "aws_eip_association" "web" {
-  allocation_id       = "${aws_eip.web.id}"
-  instance_id         = "${module.web_blue.instance_id}"
+  allocation_id       = aws_eip.web.id
+  instance_id         = module.web_blue.instance_id
   allow_reassociation = true
 }
+
