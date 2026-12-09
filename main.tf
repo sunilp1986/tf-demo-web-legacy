@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.0, < 1.1"
+  required_version = ">= 1.17, < 1.18"
 
   backend "s3" {
     bucket         = "tf-upgrade-demo-state-sunilp1986"
