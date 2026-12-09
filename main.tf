@@ -33,23 +33,25 @@ data "aws_subnets" "default" {
 }
 
 module "sg" {
-  source = "git::https://github.com/sunilp1986/terraform-aws-demo-web.git//modules/security-group?ref=v1.1.0"
+  source = "git::https://github.com/sunilp1986/terraform-aws-demo-web.git//modules/security-group?ref=v2.0.0"
 
-  name   = var.app_name
-  vpc_id = data.aws_vpc.default.id
-  tags   = local.tags
+  name        = var.app_name
+  environment = "demo"
+  vpc_id      = data.aws_vpc.default.id
+  tags        = local.tags
 }
 
 module "web_blue" {
-  source = "git::https://github.com/sunilp1986/terraform-aws-demo-web.git//modules/instance?ref=v1.1.0"
+  source = "git::https://github.com/sunilp1986/terraform-aws-demo-web.git//modules/instance?ref=v2.0.0"
 
-  name              = var.app_name
-  color             = "blue"
-  app_version       = "1.0"
-  terraform_label   = "0.11"
-  subnet_id         = element(sort(data.aws_subnets.default.ids), 0)
-  security_group_id = module.sg.security_group_id
-  tags              = local.tags
+  name                   = var.app_name
+  environment            = "demo"
+  color                  = "blue"
+  app_version            = "1.0"
+  terraform_label        = "0.11"
+  subnet_id              = element(sort(data.aws_subnets.default.ids), 0)
+  vpc_security_group_ids = [module.sg.id]
+  tags                   = local.tags
 }
 
 resource "aws_eip" "web" {
@@ -64,7 +66,7 @@ resource "aws_eip" "web" {
 
 resource "aws_eip_association" "web" {
   allocation_id       = aws_eip.web.id
-  instance_id         = module.web_blue.instance_id
+  instance_id         = module.web_blue.id
   allow_reassociation = true
 }
 

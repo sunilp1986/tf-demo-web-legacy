@@ -1,9 +1,9 @@
 output "security_group_id" {
-  value = module.sg.security_group_id
+  value = module.sg.id
 }
 
 output "blue_instance_id" {
-  value = module.web_blue.instance_id
+  value = module.web_blue.id
 }
 
 output "eip_allocation_id" {
