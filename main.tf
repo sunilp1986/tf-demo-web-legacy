@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 0.12.31, < 0.13"
+  required_version = ">= 0.13, < 0.14"
 
   backend "s3" {
     bucket         = "tf-upgrade-demo-state-sunilp1986"
@@ -11,8 +11,7 @@ terraform {
 }
 
 provider "aws" {
-  version = "~> 2.70"
-  region  = var.region
+  region = var.region
 }
 
 locals {
