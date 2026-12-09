@@ -25,8 +25,11 @@ data "aws_vpc" "default" {
   default = true
 }
 
-data "aws_subnet_ids" "default" {
-  vpc_id = data.aws_vpc.default.id
+data "aws_subnets" "default" {
+  filter {
+    name   = "vpc-id"
+    values = [data.aws_vpc.default.id]
+  }
 }
 
 module "sg" {
@@ -44,13 +47,13 @@ module "web_blue" {
   color             = "blue"
   app_version       = "1.0"
   terraform_label   = "0.11"
-  subnet_id         = element(sort(data.aws_subnet_ids.default.ids), 0)
+  subnet_id         = element(sort(data.aws_subnets.default.ids), 0)
   security_group_id = module.sg.security_group_id
   tags              = local.tags
 }
 
 resource "aws_eip" "web" {
-  vpc = true
+  domain = "vpc"
   tags = merge(
     local.tags,
     {
