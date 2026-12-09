@@ -32,14 +32,6 @@ data "aws_subnets" "default" {
   }
 }
 
-module "sg" {
-  source = "git::https://github.com/sunilp1986/terraform-aws-demo-web.git//modules/security-group?ref=v2.0.0"
-
-  name        = var.app_name
-  environment = "demo"
-  vpc_id      = data.aws_vpc.default.id
-  tags        = local.tags
-}
 
 module "web_blue" {
   source = "git::https://github.com/sunilp1986/terraform-aws-demo-web.git//modules/instance?ref=v2.0.0"
@@ -50,23 +42,28 @@ module "web_blue" {
   app_version            = "1.0"
   terraform_label        = "0.11"
   subnet_id              = element(sort(data.aws_subnets.default.ids), 0)
-  vpc_security_group_ids = [module.sg.id]
+  vpc_security_group_ids = [var.security_group_id]
   tags                   = local.tags
 }
 
-resource "aws_eip" "web" {
-  domain = "vpc"
-  tags = merge(
-    local.tags,
-    {
-      "Name" = "${var.app_name}-eip"
-    },
-  )
+# Handed over to tf-demo-web-modern. State-only: the real resources are not destroyed.
+removed {
+  from = module.sg
+  lifecycle {
+    destroy = false
+  }
 }
 
-resource "aws_eip_association" "web" {
-  allocation_id       = aws_eip.web.id
-  instance_id         = module.web_blue.id
-  allow_reassociation = true
+removed {
+  from = aws_eip_association.web
+  lifecycle {
+    destroy = false
+  }
 }
 
+removed {
+  from = aws_eip.web
+  lifecycle {
+    destroy = false
+  }
+}
